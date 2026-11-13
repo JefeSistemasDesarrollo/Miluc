@@ -2,9 +2,10 @@
 @inject NavigationManager Nav
 @using Microsoft.AspNetCore.Components.Authorization
 @using Miluc.Client.Interfaces
-@using Syncfusion.Blazor
+
 @inject IAuthClientService AuthService
 
+@* <SfScriptManager /> *@
 <SfScriptManager />
 
 <div class="miluc-layout @(isMenuOpen ? "menu-open" : "menu-closed")">

@@ -1,0 +1,93 @@
+﻿.Reportes,
+.Empleados-container {
+    max-width: 1200px;
+}
+
+.border-red-subtle {
+    border-color: #f8c2c8 !important;
+}
+
+.icon-badge {
+    width: 42px;
+    height: 42px;
+    background-color: #fdf2f3;
+    color: #D62F46;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.title-brand {
+    color: #D62F46;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.subtitle-brand {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+.card-brand {
+    background-color: #ffffff;
+    border: 1px solid #f0d0d4;
+    border-radius: 12px;
+}
+
+.form-label {
+    font-size: 0.875rem;
+    color: #2b2b2b;
+    margin-bottom: 0.4rem;
+}
+
+.text-red {
+    color: #D62F46;
+}
+
+.input-brand {
+    border: 1px solid #e2cad0 !important;
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.95rem;
+    color: #2b2b2b;
+}
+
+    .input-brand:focus {
+        border-color: #D62F46 !important;
+        box-shadow: 0 0 0 0.25rem rgba(214, 47, 70, 0.15);
+        outline: none;
+    }
+
+.btn-red {
+    background-color: #D62F46 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+    .btn-red:hover:not(:disabled) {
+        background-color: #b82236 !important;
+        color: white !important;
+    }
+
+    .btn-red:disabled {
+        background-color: #e88d99 !important;
+        color: white !important;
+        opacity: .8;
+    }
+
+.alert-red-custom {
+    background-color: #fdf2f3;
+    border: 1px solid #f8c2c8;
+    color: #b82236;
+    border-radius: 8px;
+}
+.icon-exel {
+    background-color: #217346;
+    color: #217346;
+}

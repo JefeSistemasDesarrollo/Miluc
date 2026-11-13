@@ -148,14 +148,12 @@
 
 @code {
     private ArlCreateDto arlCreate = new();
-    private bool cargando = true;
     private bool isProcessing = false;
     private string mensajeError = string.Empty;
     private string mensajeExito = string.Empty;
 
     private void Volver() => nav.NavigateTo("/Administrar-Arl");
     private void CrearEps() => nav.NavigateTo("Administrar-Arl");
-
 
     protected override Task OnInitializedAsync()
     {
@@ -166,6 +164,7 @@
 
         return Task.CompletedTask;
     }
+
     // Alerta mensaje error o exito
     public async Task EjecutarGuardado()
     {
@@ -185,20 +184,14 @@
             }
             else
             {
-
                 mensajeError = respuesta?.Mensaje ?? "Error al procesar la solicitud en el servidor.";
-
-
                 await JS.InvokeVoidAsync("Swal.fire", "Atención", mensajeError, "warning");
             }
         }
         catch (Exception ex)
         {
             mensajeError = ex.Message;
-
-            // Disparar la alerta si el backend lanzó una excepción
             await JS.InvokeVoidAsync("Swal.fire", "Atención", ex.Message, "warning");
-
         }
         finally
         {
@@ -206,8 +199,3 @@
         }
     }
 }
-
-
-
-        
-    

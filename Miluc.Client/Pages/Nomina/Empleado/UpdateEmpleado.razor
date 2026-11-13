@@ -194,19 +194,24 @@
                                 <div class="col-md-4">
                                     <label class="form-label label-custom"><span class="input-icon"><i class="bi bi-building"> Seleccione la empresa </i></span><span class="text-danger">*</span></label>
                                     <div class="select2-wrapper">
-                                        <InputSelect @bind-Value="editarEmpleado.EmpresaId"
-                                                     class="form-select"
-                                                     disabled="@(!PuedeEditarEmpresa)">
-
-                                            <option value="">Seleccionar empresa</option>
-
-                                            @foreach (var empresa in listEmpresas)
-                                            {
-                                                <option value="@empresa.EmpresaId">
-                                                    @empresa.EmpresaId - @empresa.NombreEmpresa
-                                                </option>
-                                            }
-                                        </InputSelect>
+                                        @if (PuedeEditarEmpresa)
+                                        {
+                                            <InputSelect @bind-Value="editarEmpleado.EmpresaId"
+                                                         class="form-select">
+                                                @foreach (var empresa in listEmpresas)
+                                                {
+                                                    <option value="@empresa.EmpresaId">
+                                                        @empresa.NombreEmpresa
+                                                    </option>
+                                                }
+                                            </InputSelect>
+                                        }
+                                        else
+                                        {
+                                            <input class="form-control"
+                                                   value="@NombreEmpresaEmpleado"
+                                                   readonly />
+                                        }
                                     </div>
                                     <ValidationMessage For="@(() => editarEmpleado.EmpresaId)" class="text-danger small mt-1 d-block fw-medium" />
                                 </div>
@@ -345,9 +350,11 @@
     private List<EstadoCivilReaderDto> listEstadoCivil = new();
     private List<EmpresaReaderDto> listEmpresas = new();
     private string correoTemporal = "";
+    private string NombreEmpresaEmpleado = "";
     private bool isProcessing = false;
     private bool PuedeEditarCampos;
     private bool PuedeEditarEmpresa;
+
 
     private void Volver() => nav.NavigateTo("/Administrar/Empleado");
 
@@ -403,7 +410,6 @@
 
             if (respuestaEmpresas?.EsCorrecto == true)
                 listEmpresas = respuestaEmpresas.Valor ?? new();
-
             if (respuestaEmpleado?.Valor != null)
             {
                 var emp = respuestaEmpleado.Valor;
@@ -433,7 +439,8 @@
                 editarEmpleado.Barrio = emp.Barrio;
                 editarEmpleado.CodigoMunicipio = emp.CodigoMunicipio;
                 editarEmpleado.EmpresaId = emp.EmpresaId;
-                editarEmpleado.Activo = emp.Activo;
+
+                NombreEmpresaEmpleado = emp.NombreEmpresa;
             }
         }
         catch (Exception ex)

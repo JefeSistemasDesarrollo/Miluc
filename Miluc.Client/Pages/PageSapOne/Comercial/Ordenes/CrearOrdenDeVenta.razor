@@ -748,7 +748,7 @@
     private void AbrirModalArticulo()
     {
         textoBusquedaArticulo = string.Empty;
-        if (clienteSeleccionado.CardCode == null)
+        if (clienteSeleccionado == null || string.IsNullOrEmpty(clienteSeleccionado.CardCode))
         {
             _jsRuntime.InvokeVoidAsync("Swal.fire", "Error.", "Seleccione el cliente Por favor", "error");
             mostrarModalArticulo = false;
