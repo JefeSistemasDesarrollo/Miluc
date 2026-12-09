@@ -1,8 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Miluc.Server.Data;
 using Miluc.Server.Interfaces.Sap.Informes.InformeComercial;
-using Miluc.Server.Models.Nomina;
-using Miluc.Server.Models.Sap;
 using Miluc.Shared.DTOs.Sap.InformesComercial;
 using MiniExcelLibs;
 
@@ -32,7 +30,7 @@ namespace Miluc.Server.Servicios.SapService
                                join oitb in _sapDbContex.OITB.AsNoTracking() on art.ItmsGrpCod equals oitb.ItmsGrpCod into artAl
                                from grupo in artAl.DefaultIfEmpty()
 
-                               where fac.CANCELED == 'N' && fac.DocDate >= FechaIncio && fac.DocDate <= FechaFinal
+                               where art.InvntItem=='Y' && fac.CANCELED == 'N' && fac.DocDate >= FechaIncio && fac.DocDate <= FechaFinal
                                      && (GrDistribucion == 0|| can.GroupCode == GrDistribucion)
                                select new ConsolidadoCanalDistribucion
                                {
@@ -43,13 +41,13 @@ namespace Miluc.Server.Servicios.SapService
                                    //UnidadDeMedidaFactura = dtf.unitMsr ?? "",
                                    Peso = Convert.ToDecimal(art.SWeight1),
                                    GrupoInventario = grupo.ItmsGrpNam ?? "",
-                                   PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToDecimal(art.SWeight1) * dtf.Quantity : Convert.ToDecimal(art.SWeight1), // Convertir a kilogramos si la unidad es libras
+                                   EquivKg = dtf.unitMsr == "UN" ? Convert.ToDecimal(art.SWeight1) * dtf.Quantity : Convert.ToDecimal(dtf.Quantity), // Convertir a kilogramos si la unidad es libras
                                    LineTotalFactura = Convert.ToDecimal(dtf.LineTotal),
                                    //ValorTotalFactura = Convert.ToDecimal(fac.DocTotal),
                                   Canal=can.GroupName
                                };
 
-                var consolidados = facturas
+                         var consolidados = facturas
                             .GroupBy(x => new
                             {
                                 x.Articulos,
@@ -67,7 +65,7 @@ namespace Miluc.Server.Servicios.SapService
                                 Canal = g.Key.Canal,
                                 Cantidad = g.Sum(x => x.Cantidad),
                                 Peso = g.Sum(x => x.Peso),
-                                PesoKilogramos = g.Sum(x => x.PesoKilogramos),
+                                EquivKg = g.Sum(x => x.EquivKg),
                                 LineTotalFactura = g.Sum(x => x.LineTotalFactura)
 
                             })
@@ -270,7 +268,7 @@ namespace Miluc.Server.Servicios.SapService
                     from ruta in scli.DefaultIfEmpty()
                     join ultFact in ultimaFactura
                         on fac.DocEntry equals ultFact.DocEntry
-                    where fac.CANCELED == 'N'
+                    where art.InvntItem == 'Y' && fac.CANCELED == 'N'
                             && (slpCode == -1 || vencli.SlpCode == slpCode)
                     orderby cli.CardCode, fac.DocNum
                     select new FrecuienciaDeVentasReaderDto
@@ -354,7 +352,7 @@ namespace Miluc.Server.Servicios.SapService
                     from ruta in scli.DefaultIfEmpty()
                     join ultFact in ultimaFactura
                         on fac.DocEntry equals ultFact.DocEntry
-                    where fac.CANCELED == 'N' && fac.DocDate >= FechaInicio && fac.DocDate <= FechaFinal
+                    where   fac.CANCELED == 'N' && fac.DocDate >= FechaInicio && fac.DocDate <= FechaFinal
                             && (slpCode == -1 || vencli.SlpCode == slpCode)
                     orderby cli.CardCode, fac.DocNum
                     select new FrecuienciaDeVentasReaderDto
@@ -433,7 +431,7 @@ namespace Miluc.Server.Servicios.SapService
 
                     join ultFact in ultimaFactura
                         on fac.DocEntry equals ultFact.DocEntry
-                    where fac.CANCELED == 'N' && fac.DocDate >= FechaInicio && fac.DocDate <= FechaFinal
+                    where art.InvntItem == 'Y' && fac.CANCELED == 'N' && fac.DocDate >= FechaInicio && fac.DocDate <= FechaFinal
                             && (slpCode == -1 || vencli.SlpCode == slpCode)
                     orderby cli.CardCode, fac.DocNum
                     select new FrecuienciaDeVentasReaderDto
@@ -527,7 +525,7 @@ namespace Miluc.Server.Servicios.SapService
                                    join oitb in _sapDbContex.OITB.AsNoTracking() on art.ItmsGrpCod equals oitb.ItmsGrpCod into artAl
                                    from grupo in artAl.DefaultIfEmpty()
 
-                                   where fac.CANCELED == 'N' && fac.DocDate >= FechaIncio && fac.DocDate <= FechaFinal
+                                   where art.InvntItem == 'Y' && fac.CANCELED == 'N' && fac.DocDate >= FechaIncio && fac.DocDate <= FechaFinal
                                          && (slpCode == -1 || venfac.SlpCode == slpCode)
                                    select new VentasPorVendedorMenosNotasCreditoDto
                                    {
@@ -543,7 +541,7 @@ namespace Miluc.Server.Servicios.SapService
                                        UnidadDeMedidaFactura = dtf.unitMsr ?? "",
                                        Peso = Convert.ToDecimal(art.SWeight1),
                                        GrupoInventario = grupo.ItmsGrpNam ?? "",
-                                       PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToDecimal(art.SWeight1) * dtf.Quantity : Convert.ToDecimal(art.SWeight1), // Convertir a kilogramos si la unidad es libras
+                                       EquivKg = dtf.unitMsr == "UN" ? Convert.ToDecimal(art.SWeight1) * dtf.Quantity : Convert.ToDecimal(dtf.Quantity), // Convertir a kilogramos si la unidad es libras
                                        LineTotalFactura = Convert.ToDecimal(dtf.LineTotal),
                                        ValorTotalFactura = Convert.ToDecimal(fac.DocTotal),
                                        TipoDocumento = "Factura"
@@ -557,7 +555,7 @@ namespace Miluc.Server.Servicios.SapService
                                 from grupo in artAl.DefaultIfEmpty()
                                 join venfac in _sapDbContex.OSLP.AsNoTracking() on nota.SlpCode equals venfac.SlpCode into venfacjoin
                                 from venfac in venfacjoin.DefaultIfEmpty()
-                                where nota.CANCELED == 'N' && nota.DocDate >= FechaIncio && nota.DocDate <= FechaFinal
+                                where art.InvntItem == 'Y' && nota.CANCELED == 'N' && nota.DocDate >= FechaIncio && nota.DocDate <= FechaFinal
                                         && (slpCode == -1 || venfac.SlpCode == slpCode)
                                 select new VentasPorVendedorMenosNotasCreditoDto
                                 {
@@ -573,7 +571,7 @@ namespace Miluc.Server.Servicios.SapService
                                     Peso = Convert.ToDecimal(art.SWeight1) * -1,
                                     UnidadDeMedidaFactura = dtf.unitMsr ?? "",
                                     GrupoInventario = grupo.ItmsGrpNam ?? "",
-                                    PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToInt32(art.SWeight1) * dtf.Quantity : Convert.ToInt32(art.SWeight1),
+                                    EquivKg = dtf.unitMsr == "UN" ? Convert.ToInt32(art.SWeight1) * dtf.Quantity : Convert.ToInt32(dtf.Quantity),
                                     LineTotalFactura = Convert.ToDecimal(dtf.LineTotal * -1),
                                     ValorTotalFactura = Convert.ToDecimal(nota.DocTotal * -1),
                                     TipoDocumento = "Nota de Crédito"
@@ -602,7 +600,7 @@ namespace Miluc.Server.Servicios.SapService
                                    join oitb in _sapDbContex.OITB.AsNoTracking() on art.ItmsGrpCod equals oitb.ItmsGrpCod into artAl
                                    from grupo in artAl.DefaultIfEmpty()
 
-                                   where fac.CANCELED == 'N' && fac.DocDate >= FechaIncio && fac.DocDate <= FechaFinal
+                                   where art.InvntItem == 'Y' && fac.CANCELED == 'N' && fac.DocDate >= FechaIncio && fac.DocDate <= FechaFinal
                                          && (slpCode == -1 || venfac.SlpCode == slpCode)
                                    select new VentasConsolidadosDto
                                    {
@@ -613,7 +611,7 @@ namespace Miluc.Server.Servicios.SapService
                                        //UnidadDeMedidaFactura = dtf.unitMsr ?? "",
                                        Peso = Convert.ToDecimal(art.SWeight1),
                                        GrupoInventario = grupo.ItmsGrpNam ?? "",
-                                       PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToDecimal(art.SWeight1) * dtf.Quantity : Convert.ToDecimal(art.SWeight1), // Convertir a kilogramos si la unidad es libras
+                                       PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToDecimal(art.SWeight1) * dtf.Quantity : Convert.ToDecimal(dtf.Quantity), // Convertir a kilogramos si la unidad es libras
                                        LineTotalFactura = Convert.ToDecimal(dtf.LineTotal),
                                        //ValorTotalFactura = Convert.ToDecimal(fac.DocTotal),
                                        TipoDocumento = "Factura"
@@ -628,7 +626,7 @@ namespace Miluc.Server.Servicios.SapService
                                 from grupo in artAl.DefaultIfEmpty()
                                 join venfac in _sapDbContex.OSLP.AsNoTracking() on nota.SlpCode equals venfac.SlpCode into venfacjoin
                                 from venfac in venfacjoin.DefaultIfEmpty()
-                                where nota.CANCELED == 'N' && nota.DocDate >= FechaIncio && nota.DocDate <= FechaFinal
+                                where art.InvntItem == 'Y' && nota.CANCELED == 'N' && nota.DocDate >= FechaIncio && nota.DocDate <= FechaFinal
                                         && (slpCode == -1 || venfac.SlpCode == slpCode)
                                 select new VentasConsolidadosDto
                                 {
@@ -640,7 +638,7 @@ namespace Miluc.Server.Servicios.SapService
                                     Peso = Convert.ToDecimal(art.SWeight1) * -1,
                                    // UnidadDeMedidaFactura = dtf.unitMsr ?? "",
                                     GrupoInventario = grupo.ItmsGrpNam ?? "",
-                                    PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToInt32(art.SWeight1) * dtf.Quantity : Convert.ToInt32(art.SWeight1),
+                                    PesoKilogramos = dtf.unitMsr == "UN" ? Convert.ToInt32(art.SWeight1) * dtf.Quantity : Convert.ToInt32(dtf.Quantity),
                                     LineTotalFactura = Convert.ToDecimal(dtf.LineTotal * -1),
                                     //ValorTotalFactura = Convert.ToDecimal(nota.DocTotal * -1),
                                     TipoDocumento = "Nota de Crédito"
