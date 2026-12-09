@@ -15,7 +15,7 @@
         public string? NombreArticulo { get; set; }
         public decimal? Cantidad { get; set; }
         public decimal? Peso { get; set; }
-        public decimal? PesoKilogramos { get; set; }
+        public decimal? EquivKg { get; set; }
         public decimal? LineTotalFactura { get; set; }
         public string? UnidadDeMedidaFactura { get; set; }
         public decimal? ValorTotalFactura { get; set; }
