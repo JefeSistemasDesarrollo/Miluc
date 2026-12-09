@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Miluc.Server.Interfaces.LogErrores;
 using Miluc.Server.Interfaces.Nomina;
 using Miluc.Server.Models.Nomina;
+using Miluc.Server.Security;
 using Miluc.Shared.DTOs.Nomina.ClaseVivienda;
 using Miluc.Shared.DTOs.Nomina.CondicionMedica;
 using Miluc.Shared.DTOs.Nomina.DeporteRederDto;
@@ -22,6 +23,7 @@ namespace Miluc.Server.Controllers.Nomina
         IMedioTransporteService medioTransporteService, ITipoViviendaService tipoViviendaService, IClaseViviendaService claseViviendaService, INacionalidadService nacionalidadService, ILogService _log) : Controller
     {
         [HttpGet("Genero")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<GeneroReaderDto>>>> GetGeneroAsync()
         {
             try
@@ -67,6 +69,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("Pais")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<PaisReaderDto>>>> GetPaisAsync()
 
         {
@@ -121,6 +124,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("Nacionalidad")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<NacionalidadReaderDto>>>> GetNacionalidadAsync()
         {
 
@@ -174,6 +178,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("Deportes")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<DeporteRederDto>>>> GetDeporteAsync()
         {
             try
@@ -227,6 +232,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("CondicionMedica")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<CondicionMedicaReaderDto>>>> GetCondicionMedicaAsync()
         {
             try
@@ -281,6 +287,7 @@ namespace Miluc.Server.Controllers.Nomina
         }
 
         [HttpGet("MedioTransporte")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<MedioTransporteReaderDto>>>> GetMedioTransporteAsync()
         {
             try
@@ -325,6 +332,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("TipoVivienda")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<TipoViviendaReaderDto>>>> GetTipoViviendaAsync()
         {
             try
@@ -368,6 +376,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("ClaseVivienda")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<ClaseViviendaReaderDto>>>> GetClaseViviendaAsync()
         {
             try
@@ -411,6 +420,7 @@ namespace Miluc.Server.Controllers.Nomina
             }
         }
         [HttpGet("NivelAcademico")]
+        [PermissionAuthorize("Matriz.Reporte")]
         public async Task<ActionResult<ResponseAPI<List<NivelAcademicoReaderDto>>>> GetNivelAcademicoAsync()
         {
             try

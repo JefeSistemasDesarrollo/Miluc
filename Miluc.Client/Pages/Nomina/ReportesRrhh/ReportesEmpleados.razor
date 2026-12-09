@@ -1,0 +1,237 @@
+﻿@page "/Reportes/Empleados"
+@using Miluc.Client.Interfaces.Nomina
+@using Miluc.Shared.DTOs.Nomina.EmpresaDto
+
+@inject IReportesRrhhClienteService _reportesRrhhService
+@inject IEmpresaClientSevice _empresaService
+@inject ILogClientService _logErrores
+@inject IJSRuntime _js
+@inject NavigationManager nav
+@inject IAuthClientService _authClientService
+
+<div class="Empleados-container container-fluid py-4 px-3 px-md-4">
+
+    <!-- Encabezado -->
+    <div class="header-box mb-4 d-flex justify-content-between align-items-center border-bottom pb-4">
+        <div>
+            <h2 class="fw-extrabold text-dark m-0 tracking-tight">
+                <i class="bi bi-person-plus-fill me-2 header-icon text-red"></i>
+                Reporte Empleado
+            </h2>
+            <p class="text-muted mb-0 small mt-1">
+                Exportación de empleados por empresa
+            </p>
+        </div>
+
+        <button class="btn btn-red btn-outline-custom rounded-pill px-4 py-2 transition-all fw-semibold" @onclick="Volver">
+            <i class="bi bi-arrow-left me-2"></i> Volver al listado
+        </button>
+    </div>
+
+    <!-- Formulario -->
+    <div class="row g-3 align-items-end">
+
+        <div class="col-12 col-md-5">
+
+            <label class="form-label text-muted small fw-semibold">
+                Empresa
+            </label>
+
+            <InputSelect @bind-Value="empresaId"
+                         class="form-select input-brand w-100"
+                         disabled="@EsUsuarioTemporal">
+
+                @if (!EsUsuarioTemporal)
+                {
+                    <option value="">Todas las empresas</option>
+                }
+
+                @foreach (var empresa in listaEmpresas)
+                {
+                    <option value="@empresa.EmpresaId">
+                        @empresa.NombreEmpresa
+                    </option>
+                }
+
+            </InputSelect>
+
+        </div>
+
+        <div class="col-12 col-md-3">
+
+            <label class="form-label text-muted small fw-semibold">
+                Estado
+            </label>
+
+            <InputSelect @bind-Value="Activo"
+                         class="form-select input-brand w-100">
+
+                <option value="">Todos</option>
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+
+            </InputSelect>
+
+        </div>
+
+        <div class="col-12 col-md-4">
+
+            <button class="btn btn-red w-100"
+                    @onclick="ExportarEmpleados"
+                    disabled="@cargando">
+
+                @if (cargando)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Generando...</span>
+                }
+                else
+                {
+                    <i class="bi bi-file-earmark-excel-fill me-2"></i>
+                    <span>Exportar Excel</span>
+                }
+
+            </button>
+
+        </div>
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert alert-red-custom mt-4 d-flex align-items-center shadow-sm">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            <div>@mensaje</div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    private bool cargando;
+    private bool EsUsuarioTemporal = false;
+
+    private string? mensaje;
+    private int? empleadoId;
+    // private bool? vacunaActiva;
+    // private DateTime? fechaVacuna;
+
+    private int? empresaId;
+    private string? Activo;
+
+    private List<EmpresaReaderDto> listaEmpresas = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (!_authClientService.HasPermission("Employee.Reporte"))
+            {
+                nav.NavigateTo("/no-autorizado");
+                return;
+            }
+
+            var empresas = await _empresaService
+                .GetEmpresasAsync("", 1, 1000, null);
+
+            if (empresas.EsCorrecto && empresas.Valor != null)
+            {
+                listaEmpresas = empresas.Valor;
+
+                if (_authClientService.HasPermission("Modulo.Nomina") &&
+                    _authClientService.HasFiltro("Modulo.Nomina"))
+                {
+                    var filtroEmpresa = _authClientService.CurrentSession.Filtros?
+                        .FirstOrDefault(f => f.NombreModulo == "Modulo.Nomina");
+
+                    if (filtroEmpresa != null &&
+                        int.TryParse(filtroEmpresa.Filtro, out int idEmpresa) &&
+                        idEmpresa > 0)
+                    {
+                        EsUsuarioTemporal = true;
+                        empresaId = idEmpresa;
+
+                        listaEmpresas = listaEmpresas
+                            .Where(x => x.EmpresaId == idEmpresa)
+                            .ToList();
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logErrores.GuardarErrorAsync(
+                ex.Message,
+                ex.StackTrace,
+                usuario: _authClientService.CurrentSession.UserName ?? "No encontrado",
+                metodo: nameof(OnInitializedAsync),
+                ruta: "/reportes/rrhh",
+                origen: "Inicializar reporte empleados",
+                nivel: "error"
+            );
+
+            await _js.InvokeVoidAsync("Swal.fire", new
+            {
+                icon = "error",
+                title = "Error",
+                text = ex.Message
+            });
+        }
+    }
+
+    private async Task ExportarEmpleados()
+    {
+        cargando = true;
+
+        try
+        {
+            bool? estado = Activo switch
+            {
+                "true" => true,
+                "false" => false,
+                _ => null
+            };
+            await _reportesRrhhService.ExportarEmpleadosAsync(empresaId, estado);
+
+            await _js.InvokeVoidAsync("Swal.fire", new
+            {
+                icon = "success",
+                title = "Exportación exitosa",
+                text = "El archivo se ha descargado correctamente.",
+                timer = 2000,
+                showConfirmButton = false
+            });
+        }
+        catch (Exception ex)
+        {
+            await _logErrores.GuardarErrorAsync(
+                ex.Message,
+                ex.StackTrace,
+                usuario: _authClientService.CurrentSession.UserName ?? "No encontrado",
+                metodo: nameof(ExportarEmpleados),
+                ruta: "/reportes/rrhh",
+                origen: "Exportar reporte empleados",
+                nivel: "error"
+            );
+
+            await _js.InvokeVoidAsync("Swal.fire", new
+            {
+                icon = "error",
+                title = "Error al exportar",
+                text = ex.Message
+            });
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        nav.NavigateTo("/cards-Reportes");
+    }
+}

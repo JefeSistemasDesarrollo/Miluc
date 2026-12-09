@@ -122,6 +122,8 @@ builder.Services.AddScoped<IPaisClientService, PaisClienteService>();
 builder.Services.AddScoped<INacionalidadClienteService, NacionalidadClienteService>();
 builder.Services.AddScoped<ICentroCostoClienteService, CentroCostosClienteService>();
 builder.Services.AddScoped<IAsignacionFiltrosClient, AsignacionFiltrosClient>();
+builder.Services.AddScoped<IReportesRrhhClienteService, ReportesRrhhService>();
+builder.Services.AddScoped<IReporteMatrizClienteService, ReporteMatrizClienteService>();
 
 builder.Services.AddSyncfusionBlazor();
 

@@ -1,0 +1,109 @@
+﻿@page "/cards-Reportes"
+@inject IAuthClientService authClient
+@inject NavigationManager nav
+@inject IAuthClientService _auth
+<div class="welcome-container animate__animated animate__fadeIn">
+    @* --- SALUDO  --- *@
+    <header class="welcome-header">
+        <p class="text-muted">Bienvenido a administrar Nomina : <strong>Avícola Miluc</strong>. </p>
+    </header>
+
+    @* --- ACCESO RÁPIDO / RESUMEN --- *@
+    <div class="quick-stats row g-4 mt-2">
+
+        
+            <div class="col-12 col-md-4">
+                <div class="card ">
+                    <div class="card-body card-miluc">
+                        <div class="icono-wrapper bg-rojo-suave">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <h4 class="text-center">Reporte de Empleados</h4>
+                        <a href="/Reportes/Empleados" class="btn-miluc btn-rojo">
+                            <span>Ver Reporte</span>
+                            <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        
+      
+        <div class="col-12 col-md-4">
+            <div class="card ">
+                <div class="card-body card-miluc-amarillo">
+                    <div class="icono-wrapper-amarillo bg-amarillo-suave">
+                        <i class="bi bi-capsule"></i>
+                    </div>
+                    <h4 class="text-center">Reporte Vacunación</h4>
+                    <a href="/Reportes/EsquemaVacunacion" class="btn-miluc-amarillo btn-amarillo">
+                        <span>Ver Reporte</span>
+                        <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card ">
+                <div class="card-body card-miluc">
+                    <div class="icono-wrapper bg-rojo-suave">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <h4 class="text-center">Reporte Contratacion </h4>
+                    <a href="/Reportes/contratos" class="btn-miluc btn-rojo">
+                        <span>Ver Reporte</span>
+                        <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card ">
+                <div class="card-body card-miluc-amarillo">
+                    <div class="icono-wrapper-amarillo bg-amarillo-suave">
+                        <i class="bi bi-clipboard2-fill"></i>
+                    </div>
+                    <h4 class="text-center">Reporte Matriz</h4>
+                    <a href="/Reportes/matriz" class="btn-miluc-amarillo btn-amarillo">
+                        <span>Ver Reporte</span>
+                        <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card ">
+                <div class="card-body card-miluc">
+                    <div class="icono-wrapper bg-rojo-suave">
+                        <i class="bi bi-clipboard-plus-fill"></i>
+                    </div>
+                    <h4 class="text-center">Reporte Seguridad  </h4>
+                    <a href="/reportesrrhh/reporteseguridadsocial" class="btn-miluc btn-rojo">
+                        <span>Social</span>
+                        <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card ">
+                <div class="card-body card-miluc-amarillo">
+                    <div class="icono-wrapper-amarillo bg-amarillo-suave">
+                        <i class="bi bi-clipboard2-fill"></i>
+                    </div>
+                    <h4 class="text-center">Reporte Familiares</h4>
+                    <a href="/Reportes/familiares" class="btn-miluc-amarillo btn-amarillo">
+                        <span>Ver Reporte</span>
+                        <i class="bi bi-people-fill"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        
+      
+
+@code {
+
+}
