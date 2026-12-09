@@ -15,6 +15,7 @@ namespace Miluc.Server.Servicios.SapService
                 if (GrDistribucion == null)
                     GrDistribucion = 0;
 
+                
 
                 var facturas = from fac in _sapDbContex.OINV.AsNoTracking()
                                join dtf in _sapDbContex.INV1.AsNoTracking() on fac.DocEntry equals dtf.DocEntry into dtfjoin
@@ -47,7 +48,7 @@ namespace Miluc.Server.Servicios.SapService
                                   Canal=can.GroupName
                                };
 
-                         var consolidados = facturas
+                var consolidados = facturas
                             .GroupBy(x => new
                             {
                                 x.Articulos,
