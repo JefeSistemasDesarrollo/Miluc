@@ -1,0 +1,530 @@
+﻿@page "/Reportes/contratos"
+@using Miluc.Client.Interfaces.Nomina
+@using Miluc.Shared.DTOs.Nomina.EmpleadoDto
+@using Miluc.Shared.DTOs.Nomina.EmpresaDto
+
+@inject IEmpresaClientSevice _empresaService
+@inject IEmpleadoClientService _empleadoService
+@inject IJSRuntime _js
+@inject NavigationManager nav
+@inject IAuthClientService _authclienteService
+@inject IReportesRrhhClienteService _reportesRrhhService
+@inject ILogClientService _logErrores
+
+<div class="empleado-page p-4 animate__animated animate__fadeIn">
+    <div class="container-fluid max-width-container">
+
+        @* --- CABECERA DE LA PÁGINA --- *@
+        <div class="header-box mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom pb-4">
+            <div>
+                <h2 class="fw-extrabold text-black m-0 tracking-tight">
+                    <i class="bi bi-file-earmark-text text-rojo me-2"></i>
+                    Reporte de Contratos
+                </h2>
+                <p class="text-muted mb-0 small mt-1">
+                    Exportación de contratos por empresa y colaborador.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button"
+                        class="btn btn-red btn-outline-secondary rounded-pill px-4 py-2 transition-all fw-semibold"
+                        @onclick="Volver"
+                        disabled="@cargando">
+                    <i class="bi bi-arrow-left me-2"></i> Volver
+                </button>
+                <button type="button"
+                        class="btn btn-red btn-outline-secondary rounded-pill px-4 py-2 transition-all fw-semibold"
+                        @onclick="LimpiarFiltros"
+                        disabled="@cargando">
+                    <i class="bi bi-eraser me-2"></i> Limpiar
+                </button>
+            </div>
+        </div>
+
+        @* --- FORMULARIO DE FILTROS --- *@
+        <div class="card card-custom border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+
+                <div class="section-title-container mb-4">
+                    <span class="badge bg-vinotinto-light text-vinotinto rounded-pill px-3 py-2 fw-bold text-uppercase tracking-wider">
+                        Filtros del Reporte
+                    </span>
+                </div>
+
+                <div class="row g-4">
+
+                    @* --- EMPRESA --- *@
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="form-label label-custom">
+                            <span class="input-icon"><i class="bi bi-building"></i></span> Empresa
+                        </label>
+                        <select class="form-select" @bind="empresaId" disabled="@EsUsuarioTemporal">
+                            @if (!EsUsuarioTemporal)
+                            {
+                                <option value="">Todas las empresas</option>
+                            }
+                            @foreach (var empresa in listaEmpresas)
+                            {
+                                <option value="@empresa.EmpresaId">@empresa.NombreEmpresa</option>
+                            }
+                        </select>
+                    </div>
+
+                    @* --- EMPLEADO --- *@
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="form-label label-custom">
+                            <span class="input-icon">
+                                <i class="bi bi-person"></i>
+                            </span> Empleado
+                        </label>
+
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+                            <input type="text"
+                                   class="form-control cursor-pointer"
+                                   readonly
+                                   @onclick="AbrirModalEmpleado"
+                                   value="@(string.IsNullOrWhiteSpace(nombreEmpleado)
+                                        ? "Todos los empleados..."
+                                        : nombreEmpleado)" />
+
+                            <button class="btn btn-maroon btn-red"
+                                    type="button"
+                                    @onclick="AbrirModalEmpleado">
+                                <i class="bi bi-search"></i>
+                            </button>
+
+                            @if (empleadoId.HasValue)
+                            {
+                                <button class="btn btn-outline-secondary"
+                                        type="button"
+                                        title="Limpiar empleado"
+                                        @onclick="LimpiarEmpleado">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    @* --- ESTADO CONTRATO --- *@
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="form-label label-custom">
+                            <span class="input-icon"><i class="bi bi-file-earmark-check"></i></span> Estado Contrato
+                        </label>
+                        <select class="form-select" @bind="contratoActivo">
+                            <option value="">Todas</option>
+                            <option value="true">Activas</option>
+                            <option value="false">Inactivas</option>
+                        </select>
+                    </div>
+
+                    @* --- ESTADO EMPLEADO --- *@
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="form-label label-custom">
+                            <span class="input-icon"><i class="bi bi-person-check"></i></span> Estado Empleado
+                        </label>
+                        <select class="form-select" @bind="activo">
+                            <option value="">Todos</option>
+                            <option value="true">Activos</option>
+                            <option value="false">Inactivos</option>
+                        </select>
+                    </div>
+
+                    @* --- DESDE --- *@
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="form-label label-custom">
+                            <span class="input-icon"><i class="bi bi-calendar-event"></i></span> Desde
+                        </label>
+                        <input type="date" class="form-control" @bind="fechaDesde" />
+                    </div>
+
+                    @* --- HASTA --- *@
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="form-label label-custom">
+                            <span class="input-icon"><i class="bi bi-calendar-check"></i></span> Hasta
+                        </label>
+                        <input type="date" class="form-control" @bind="fechaHasta" />
+                    </div>
+
+                    @* --- EXPORTAR --- *@
+                    <div class="col-12">
+                        <button class="btn btn-red w-100"
+                                @onclick="ExportarContratos"
+                                disabled="@cargando">
+                            @if (cargando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Generando...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-file-earmark-excel-fill me-2"></i>
+                                <span>Exportar Excel</span>
+                            }
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert alert-red-custom mt-4 d-flex align-items-center shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>@mensaje</div>
+        </div>
+    }
+
+</div>
+
+@* --- MODAL BUSCAR EMPLEADO --- *@
+<div class="modal fade @(mostrarModalEmpleado ? "show d-block" : "")"
+     tabindex="-1"
+     style="background: rgba(0,0,0,0.5); z-index: 1050;">
+    <div class="modal-dialog modal-md modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+
+            <div class="modal-header bg-maroon-modal text-modal">
+                <h5 class="modal-title mb-0">
+                    <i class="bi bi-person-fill me-2"></i> Buscar Empleado
+                </h5>
+                <button type="button"
+                        class="btn-close"
+                        @onclick="CerrarModalEmpleado"
+                        aria-label="Cerrar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <input type="text"
+                       class="form-control mb-3"
+                       placeholder="Filtrar por nombre o documento..."
+                       value="@textoBusquedaEmpleado"
+                       @oninput="OnBuscarEmpleadoInput" />
+
+                <div class="list-group">
+                    @foreach (var item in EmpleadosPaginados)
+                    {
+                        var nombreCompleto = FormatearNombreEmpleado(item);
+                        <button type="button"
+                                class="list-group-item list-group-item-action"
+                                @onclick="() => SeleccionarEmpleado(item.EmpleadoId, nombreCompleto)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>@nombreCompleto</strong>
+                                <small class="text-muted">@item.Documento</small>
+                            </div>
+                        </button>
+                    }
+                </div>
+
+                @* --- PAGINADOR SOLO SI HAY MÁS DE 10 EMPLEADOS --- *@
+                @if (cantidadDeEmpleadosEncontrados > CantidadRegistrosPorEmpleado)
+                {
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                        <small class="text-muted">
+                            Página @paginaActualEmpleado de @TotalPaginasEmpleado (@cantidadDeEmpleadosEncontrados)
+                        </small>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    disabled="@(paginaActualEmpleado <= 1)"
+                                    @onclick="PaginaAnteriorEmpleado">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    disabled="@(paginaActualEmpleado >= TotalPaginasEmpleado)"
+                                    @onclick="PaginaSiguienteEmpleado">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="CerrarModalEmpleado">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool cargando;
+    private bool EsUsuarioTemporal = false;
+    private int? idEmpresaFiltro;
+
+    private string? contratoActivo;
+    private DateTime? fechaDesde;
+    private DateTime? fechaHasta;
+    private string? mensaje;
+    private int? empleadoId;
+    private string? nombreEmpleado;
+    private bool mostrarModalEmpleado;
+    private int? empresaId;
+    private string? activo;
+
+    private List<EmpleadoReaderDto> listaEmpleados = new();
+    private List<EmpresaReaderDto> listaEmpresas = new();
+    private string textoBusquedaEmpleado = "";
+
+    private int paginaActualEmpleado = 1;
+    private const int CantidadRegistrosPorEmpleado = 10;
+
+    private static string FormatearNombreEmpleado(EmpleadoReaderDto item) =>
+        string.Join(" ", new[]
+        {
+            item.PrimerNombre,
+            item.PrimerApellido
+        }.Where(parte => !string.IsNullOrWhiteSpace(parte)));
+
+    private IEnumerable<EmpleadoReaderDto> EmpleadosFiltrados =>
+        string.IsNullOrWhiteSpace(textoBusquedaEmpleado)
+            ? listaEmpleados
+            : listaEmpleados.Where(e =>
+                FormatearNombreEmpleado(e)
+                    .Contains(textoBusquedaEmpleado, StringComparison.OrdinalIgnoreCase) ||
+                (!string.IsNullOrEmpty(e.Documento) &&
+                    e.Documento.Contains(textoBusquedaEmpleado, StringComparison.OrdinalIgnoreCase)));
+
+    private int cantidadDeEmpleadosEncontrados => EmpleadosFiltrados.Count();
+
+    private int TotalPaginasEmpleado =>
+        Math.Max(1, (int)Math.Ceiling((double)cantidadDeEmpleadosEncontrados / CantidadRegistrosPorEmpleado));
+
+    private IEnumerable<EmpleadoReaderDto> EmpleadosPaginados =>
+        EmpleadosFiltrados
+            .Skip((paginaActualEmpleado - 1) * CantidadRegistrosPorEmpleado)
+            .Take(CantidadRegistrosPorEmpleado);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (!_authclienteService.HasPermission("Reportes.ContratoLaboral"))
+            {
+                nav.NavigateTo("/no-autorizado");
+                return;
+            }
+
+            var empresas = await _empresaService.GetEmpresasAsync("", 1, 1000, null);
+            if (empresas.EsCorrecto && empresas.Valor != null)
+            {
+                listaEmpresas = empresas.Valor;
+
+                if (_authclienteService.HasPermission("Modulo.Nomina") &&
+                    _authclienteService.HasFiltro("Modulo.Nomina"))
+                {
+                    var filtroEmpresa = _authclienteService.CurrentSession.Filtros?
+                        .FirstOrDefault(f => f.NombreModulo == "Modulo.Nomina");
+
+                    if (filtroEmpresa != null &&
+                        int.TryParse(filtroEmpresa.Filtro, out int idEmpresa) &&
+                        idEmpresa > 0)
+                    {
+                        EsUsuarioTemporal = true;
+                        idEmpresaFiltro = idEmpresa;
+                        empresaId = idEmpresa;
+
+                        listaEmpresas = listaEmpresas
+                            .Where(x => x.EmpresaId == idEmpresa)
+                            .ToList();
+                    }
+                }
+            }
+
+            var empleados = await _empleadoService.GetEmpleadosAsync("", 1, 1000, "", null);
+
+            if (empleados.EsCorrecto && empleados.Valor != null)
+            {
+                listaEmpleados = empleados.Valor;
+
+                if (EsUsuarioTemporal && idEmpresaFiltro.HasValue)
+                {
+                    listaEmpleados = listaEmpleados
+                        .Where(x => x.EmpresaId == idEmpresaFiltro.Value)
+                        .ToList();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logErrores.GuardarErrorAsync(
+                ex.Message,
+                ex.StackTrace,
+                usuario: _authclienteService.CurrentSession.UserName ?? "No encontrado",
+                metodo: nameof(OnInitializedAsync),
+                ruta: "/Reportes/contratos",
+                origen: "Inicializar reporte contratos",
+                nivel: "error"
+            );
+
+            await _js.InvokeVoidAsync("Swal.fire", new
+            {
+                icon = "error",
+                title = "Error",
+                text = ex.Message
+            });
+        }
+    }
+
+    private void AbrirModalEmpleado()
+    {
+        textoBusquedaEmpleado = string.Empty;
+        paginaActualEmpleado = 1;
+        mostrarModalEmpleado = true;
+    }
+
+    private void CerrarModalEmpleado()
+    {
+        mostrarModalEmpleado = false;
+    }
+
+    private void OnBuscarEmpleadoInput(ChangeEventArgs e)
+    {
+        textoBusquedaEmpleado = e.Value?.ToString() ?? string.Empty;
+        paginaActualEmpleado = 1;
+    }
+
+    private void PaginaAnteriorEmpleado()
+    {
+        if (paginaActualEmpleado > 1)
+            paginaActualEmpleado--;
+    }
+
+    private void PaginaSiguienteEmpleado()
+    {
+        if (paginaActualEmpleado < TotalPaginasEmpleado)
+            paginaActualEmpleado++;
+    }
+
+    private void SeleccionarEmpleado(int id, string nombre)
+    {
+        empleadoId = id;
+        nombreEmpleado = nombre;
+
+        empresaId = EsUsuarioTemporal ? idEmpresaFiltro : null;
+        activo = null;
+        contratoActivo = null;
+        fechaDesde = null;
+        fechaHasta = null;
+        mensaje = null;
+
+        mostrarModalEmpleado = false;
+    }
+
+    private void LimpiarEmpleado()
+    {
+        empleadoId = null;
+        nombreEmpleado = string.Empty;
+        mensaje = null;
+    }
+
+    private void LimpiarFiltros()
+    {
+        empresaId = EsUsuarioTemporal ? idEmpresaFiltro : null;
+        empleadoId = null;
+        nombreEmpleado = string.Empty;
+        contratoActivo = null;
+        activo = null;
+        fechaDesde = null;
+        fechaHasta = null;
+        mensaje = null;
+    }
+
+    private async Task ExportarContratos()
+    {
+        if (fechaDesde.HasValue && !fechaHasta.HasValue)
+        {
+            mensaje = "Debe seleccionar la fecha Hasta.";
+            return;
+        }
+
+        if (!fechaDesde.HasValue && fechaHasta.HasValue)
+        {
+            mensaje = "Debe seleccionar la fecha Desde.";
+            return;
+        }
+
+        if (fechaDesde.HasValue && fechaHasta.HasValue && fechaHasta.Value.Date < fechaDesde.Value.Date)
+        {
+            mensaje = "La fecha 'Hasta' no puede ser menor que la fecha 'Desde'.";
+            return;
+        }
+
+        cargando = true;
+        mensaje = null;
+
+        try
+        {
+            bool? estadoEmpleado = activo switch
+            {
+                "true" => true,
+                "false" => false,
+                _ => null
+            };
+
+            bool? estadoContrato = contratoActivo switch
+            {
+                "true" => true,
+                "false" => false,
+                _ => null
+            };
+
+            await _reportesRrhhService.ExportarContratos(
+                empresaId: empresaId,
+                empleadoId: empleadoId,
+                activo: estadoEmpleado,
+                contratoActivo: estadoContrato,
+                fechaInicioDesde: fechaDesde,
+                fechaInicioHasta: fechaHasta
+            );
+
+            await _js.InvokeVoidAsync("Swal.fire", new
+            {
+                icon = "success",
+                title = "Exportación exitosa",
+                text = "El archivo se ha descargado correctamente.",
+                timer = 2000,
+                showConfirmButton = false
+            });
+        }
+        catch (Exception ex)
+        {
+            await _logErrores.GuardarErrorAsync(
+                ex.Message,
+                ex.StackTrace,
+                usuario: _authclienteService.CurrentSession.UserName ?? "No encontrado",
+                metodo: nameof(ExportarContratos),
+                ruta: "/Reportes/contratos",
+                origen: "Exportar reporte contratos",
+                nivel: "error"
+            );
+
+            await _js.InvokeVoidAsync("Swal.fire", new
+            {
+                icon = "error",
+                title = "Error al exportar",
+                text = ex.Message
+            });
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void Volver() => nav.NavigateTo("/cards-Reportes");
+}

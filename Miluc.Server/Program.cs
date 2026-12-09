@@ -108,6 +108,8 @@ builder.Services.AddScoped<IEmpleadoService, EmpleadoService>();
 builder.Services.AddScoped<ISapTrazabilidadPedido,SapTrazabiliadPedidosService>();
 builder.Services.AddScoped<INacionalidadService, NacionalidadService>();
 builder.Services.AddScoped<ICentroCostosService, CentroCostosService>();
+builder.Services.AddScoped<IReportesRrhh, ReportesEmpleadoService>();
+builder.Services.AddScoped<IReportesMatrizService, ReportesMatrizService>();
 
 ////sap
 builder.Services.AddScoped<IBusinessPartnerGroups, BusinessPartnerGroupsService>();
